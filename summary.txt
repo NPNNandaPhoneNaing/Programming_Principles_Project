@@ -1,0 +1,6 @@
+Songs in P1: 1
+Songs in P2: 3
+Songs in P3: 0
+Songs in P4: 1
+Most-played song: Lose Yourself (8)
+Top genre: Hip-Hop (14)

@@ -1,0 +1,4 @@
+P1|Study Session|Study
+P2|Gym Power|Workout
+P3|Relax Time|Chill
+P4|Weekend Drive|Road Trip

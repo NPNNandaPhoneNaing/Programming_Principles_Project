@@ -1,0 +1,6 @@
+S001|Blinding Lights|The Weeknd|Pop|P2
+S002|Dynamite|BTS|K-Pop|P2
+S003|Lose Yourself|Eminem|Hip-Hop|P2
+S004|Snowman|Sia|Lo-fi|P1
+S005|Sunflower|Post Malone|Hip-Hop|P4
+S006|Love Scenario|iKON|K-Pop|P3S007|TT|Twice|K-Pop|P3
