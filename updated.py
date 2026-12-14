@@ -27,6 +27,16 @@ def check_duplicate_song(title, artist):
             if existing_title==title.strip().casefold() and existing_artist==artist.strip().casefold():
                 return True
     return False
+def check_song_id_exists(song_id):
+    target_id = song_id.strip().upper()
+    for filename in ("songs.txt", "listening.txt"):
+        for line in read_lines(filename):
+            if not line.strip():
+                continue
+            parts = line.strip().split("|")
+            if parts[0].strip().upper() == target_id:
+                return True
+    return False
 def check_valid_id_format(song_id):
     if len(song_id)<4 or song_id[0]!="S":
         return False
@@ -34,15 +44,18 @@ def check_valid_id_format(song_id):
 
 def get_song_id():
     while True:
-        song_id=input("Song ID (exp. S001, or 'CANCEL' to go back): ").strip().upper()
-        if song_id=="CANCEL":
+        song_id = input("Song ID (exp. S001, or 'CANCEL' to go back): ").strip().upper()
+        if song_id == "CANCEL":
             return None
-        elif song_id=="":
+        elif song_id == "":
             print("Song ID cannot be empty.")
         elif not check_valid_id_format(song_id):
             print("Song ID is not in the correct format, please enter a valid ID.")
+        elif check_song_id_exists(song_id):  # <-- ADD THIS
+            print("Song ID already exists, please enter a different ID!")
         else:
             return song_id
+            
 def get_text(prompt):
     while True:
         text=input(prompt).strip()
