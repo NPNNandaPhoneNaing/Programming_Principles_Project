@@ -158,18 +158,11 @@ def add_song():
 # 2. update/delete songs + file syncing
 # ===============================================================
 
-#  Update song details and Delete a song + file syncing
-# Data files:
-#   songs.txt     -> SongID|Title|Artist|Genre|PlaylistID
-#   playlists.txt -> PlaylistID|PlaylistName|Mood
-#   listening.txt -> SongID|PlayCount|Rating
-
 import os
 
 SONGS_FILE = "songs.txt"
 PLAYLISTS_FILE = "playlists.txt"
 LISTENING_FILE = "listening.txt"
-
 
 # ---------------------------------------------------------------
 # File handling helpers
@@ -196,7 +189,6 @@ def write_lines_safely(filename, lines):
     file.close()
     os.replace(temp_name, filename)
 
-
 def get_playlists():
     playlists = {}
     for line in read_lines(PLAYLISTS_FILE):
@@ -205,7 +197,6 @@ def get_playlists():
             playlists[parts[0].strip().upper()] = parts[1].strip()
     return playlists
 
-
 def find_song(song_id):
     """Return the song as a list [id, title, artist, genre, playlist_id], or None."""
     for line in read_lines(SONGS_FILE):
@@ -213,7 +204,6 @@ def find_song(song_id):
         if len(parts) >= 5 and parts[0].upper() == song_id.upper():
             return parts[:5]
     return None
-
 
 # ---------------------------------------------------------------
 # File syncing: keep songs.txt and listening.txt consistent
@@ -257,7 +247,6 @@ def remove_song_from_files(song_id):
         write_lines_safely(LISTENING_FILE, listening_lines)
     return record_removed
 
-
 # ---------------------------------------------------------------
 # Input / validation helpers
 # ---------------------------------------------------------------
@@ -265,7 +254,6 @@ def check_valid_id_format(song_id):
     if len(song_id) < 4 or song_id[0] != "S":
         return False
     return song_id[1:].isdigit()
-
 
 def ask_existing_song_id(prompt):
     """Keep asking until the user enters an existing Song ID.
@@ -285,15 +273,14 @@ def ask_existing_song_id(prompt):
             else:
                 return song_id, song
 
-
-def ask_keep_or_new_text(prompt, current_value):
-    """Pressing Enter keeps the current value. Returns the value, or None if cancelled."""
+def get_new_text(prompt):
+    """Ask for a new text value. Returns the value, or None if the user types CANCEL."""
     while True:
         text = input(prompt).strip()
-        if text == "":
-            return current_value
-        elif text.upper() == "CANCEL":
+        if text.upper() == "CANCEL":
             return None
+        elif text == "":
+            print("Please enter a value!")
         elif "|" in text:
             print("This '|' character is not allowed!")
         elif len(text) > 50:
@@ -301,70 +288,106 @@ def ask_keep_or_new_text(prompt, current_value):
         else:
             return text
 
-
-def ask_keep_or_new_playlist(current_value, playlists):
+def get_new_playlist_id(playlists):
+    """Ask for a new playlist ID that exists. Returns the ID, or None if cancelled."""
+    print("Available playlists:")
+    for playlist_id in sorted(playlists):
+        print(" " + playlist_id + " - " + playlists[playlist_id])
     while True:
-        text = input("New playlist ID (Enter to keep): ").strip().upper()
-        if text == "":
-            return current_value
-        elif text == "CANCEL":
+        text = input("New playlist ID: ").strip().upper()
+        if text == "CANCEL":
             return None
         elif text in playlists:
             return text
         print("Playlist ID does not exist, please enter a valid ID.")
-        print("Available playlists: " + ", ".join(sorted(playlists)))
 
+def get_all_songs():
+    """Return every valid song in songs.txt as a list of [id, title, artist, genre, playlist_id]."""
+    songs = []
+    for line in read_lines(SONGS_FILE):
+        parts = [p.strip() for p in line.strip().split("|")]
+        if len(parts) >= 5:
+            songs.append(parts[:5])
+    return songs
+
+
+def display_song_list():
+    """Show all songs in a formatted table, sorted by Song ID.
+    Returns False if there are no songs to show."""
+    songs = get_all_songs()
+    if len(songs) == 0:
+        print("No songs found in the library.")
+        return False
+    songs.sort(key=lambda s: s[0])
+    print("\n" + "ID".ljust(7) + "TITLE".ljust(25) + "ARTIST".ljust(20) + "GENRE".ljust(14) + "PLAYLIST")
+    print("-" * 72)
+    for s in songs:
+        print(s[0].ljust(7) + s[1][:23].ljust(25) + s[2][:18].ljust(20) + s[3][:12].ljust(14) + s[4])
+    print("-" * 72)
+    print(f"Total songs: {len(songs)}\n")
+    return True
 
 # ---------------------------------------------------------------
 # Function 2 | Update song details
 # ---------------------------------------------------------------
+def show_current_details(song):
+    print("\nCurrent details of " + song[0] + ":")
+    print(" 1. Title    : " + song[1])
+    print(" 2. Artist   : " + song[2])
+    print(" 3. Genre    : " + song[3])
+    print(" 4. Playlist : " + song[4])
+
 def update_song():
     print("\n---- Update Song Details ----")
+    if not display_song_list():
+        return
     print("(Type 'CANCEL' at any prompt to go back.)")
 
-    if len(read_lines(SONGS_FILE)) == 0:
-        print("There are no songs to update.")
-        return
-
     playlists = get_playlists()
-
     song_id, song = ask_existing_song_id("Song ID to update: ")
     if song_id is None:
         print("Cancelled updating a song.")
         return
 
-    # song = [id, title, artist, genre, playlist_id]
-    print(f"Current title: {song[1]}")
-    new_title = ask_keep_or_new_text("New title (Enter to keep): ", song[1])
-    if new_title is None:
-        print("Cancelled updating a song.")
-        return
+    original = list(song)          # keep a copy so we can detect changes
+    changed = False
 
-    print(f"Current artist: {song[2]}")
-    new_artist = ask_keep_or_new_text("New artist (Enter to keep): ", song[2])
-    if new_artist is None:
-        print("Cancelled updating a song.")
-        return
+    while True:
+        show_current_details(song)
+        print(" 5. Save and finish")
+        print(" 6. Cancel (discard changes)")
+        choice = input("Which part do you want to update? (1-6): ").strip()
 
-    print(f"Current genre: {song[3]}")
-    new_genre = ask_keep_or_new_text("New genre (Enter to keep): ", song[3])
-    if new_genre is None:
-        print("Cancelled updating a song.")
-        return
+        if choice in ("1", "2", "3"):
+            names = {"1": "title", "2": "artist", "3": "genre"}
+            new_value = get_new_text("New " + names[choice] + ": ")
+            if new_value is not None:
+                song[int(choice)] = new_value
+                changed = True
+                print("Updated " + names[choice] + " (not saved yet).")
+        elif choice == "4":
+            if len(playlists) == 0:
+                print("No playlist found, please create a playlist first!")
+                continue
+            new_value = get_new_playlist_id(playlists)
+            if new_value is not None:
+                song[4] = new_value
+                changed = True
+                print("Updated playlist ID (not saved yet).")
+        elif choice == "5":
+            break
+        elif choice == "6":
+            print("Cancelled updating a song. No changes were saved.")
+            return
+        else:
+            print("Invalid choice, please enter a number from 1 to 6.")
 
-    print(f"Current playlist ID: {song[4]}")
-    new_playlist = ask_keep_or_new_playlist(song[4], playlists)
-    if new_playlist is None:
-        print("Cancelled updating a song.")
-        return
-
-    if (new_title, new_artist, new_genre, new_playlist) == (song[1], song[2], song[3], song[4]):
+    if not changed or song == original:
         print("No changes were made.")
         return
 
-    updated_song = [song_id, new_title, new_artist, new_genre, new_playlist]
     try:
-        save_updated_song(updated_song)
+        save_updated_song(song)
     except OSError:
         print("Could not write to file, please check if the file is open in another program or if you have permission to write to the file!")
         return
@@ -376,11 +399,9 @@ def update_song():
 # ---------------------------------------------------------------
 def delete_song():
     print("\n---- Delete a Song ----")
-    print("(Type 'CANCEL' to go back.)")
-
-    if len(read_lines(SONGS_FILE)) == 0:
-        print("There are no songs to delete.")
+    if not display_song_list():
         return
+    print("(Type 'CANCEL' to go back.)")
 
     song_id, song = ask_existing_song_id("Song ID to delete: ")
     if song_id is None:
@@ -431,7 +452,6 @@ def main():
             break
         else:
             print("Invalid choice, please enter 2, 3 or 8.")
-
 
 # ===============================================================
 # 3. Playlist display & title sorting.py
@@ -861,7 +881,6 @@ def main():
             print("8. Exit")
             print("Thank you so much for using ♪ SUNWAY MUSIC PLAYLIST MANAGER ♪.\nCome back for more incredible experience!")
             running = False
-
 
 if __name__ == "__main__":
     main()
