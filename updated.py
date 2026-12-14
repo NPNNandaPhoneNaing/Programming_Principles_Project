@@ -432,27 +432,6 @@ def delete_song():
     else:
         print("No related listening record was found.")
 
-
-# ---------------------------------------------------------------
-# Small menu so this file can be run and tested on its own
-# ---------------------------------------------------------------
-def main():
-    while True:
-        print("\n===== SONG UPDATE / DELETE =====")
-        print("2. Update song details")
-        print("3. Delete a song")
-        print("8. Exit")
-        choice = input("Enter choice: ").strip()
-        if choice == "2":
-            update_song()
-        elif choice == "3":
-            delete_song()
-        elif choice == "8":
-            print("Goodbye.")
-            break
-        else:
-            print("Invalid choice, please enter 2, 3 or 8.")
-
 # ===============================================================
 # 3. Playlist display & title sorting.py
 # ===============================================================
@@ -812,7 +791,7 @@ def log_listening():
     new_plays = current_plays + ask_plays()                             # Add current_plays with ask_plays for new_plays
     new_rating = ask_rating(current_rating)                                           # Update the rating as new_line
 
-    new_line = song_id + " | " + str(new_plays) + " | " + str(new_rating)
+    new_line = song_id + "|" + str(new_plays) + "|" + str(new_rating)
     lines[index] = new_line + "\n"                                      # Update the line with index
 
     if save_listening(lines):
