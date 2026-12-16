@@ -778,6 +778,8 @@ def log_listening():
 
     print("\n~~~~~   Log Listening Activity    ~~~~~")
 
+    display_song_library()
+
     lines = read_listening()
     if len(lines) == 0:
         print("No listening records to update.")
