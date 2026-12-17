@@ -1,6 +1,13 @@
-S001|Blinding Lights|The Weeknd|Pop|P2
-S002|Dynamite|BTS|K-Pop|P2
-S003|Lose Yourself|Eminem|Hip-Hop|P2
-S004|Snowman|Sia|Lo-fi|P1
-S005|Sunflower|Post Malone|Hip-Hop|P4
-S006|Love Scenario|iKON|K-Pop|P3S007|TT|Twice|K-Pop|P3
+S001|Blinding Lights|The Weeknd|Electric Pop|P02
+S002|Dynamite|BTS|K-Pop|P02
+S003|Lose Yourself|Eminem|Hip-Hop|P02
+S004|Snowman|Sia|Lo-fi|P01
+S005|Sunflower|Post Malone|Hip-Hop|P04
+S006|Love Scenario|iKON|K-Pop|P03
+S007|Perfect|Ed Shreen|Pop|P04
+S008|Photograph|Ed Shreen|Pop|P03
+S009|The Nights|Avicii|EDM|P02
+S011|Unstoppable|Sia|Pop|P02
+S010|Somewhere Only We Know|Keane|Rock|P04
+S013|Sweet Disposition|The Temper Trap|Indie|P01
+S014|Viva La Vida|Coldplay|Pop|P03
