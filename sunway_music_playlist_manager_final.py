@@ -627,7 +627,7 @@ def write_lines_safely(filename, lines):
         file.write(line)
     file.close()
 
-# Playlist management | Add / Edit / Delete (no duplicate IDs or names)
+# Playlist management / Add / Edit / Delete (no duplicate IDs or names)
 def check_valid_playlist_id_format(playlist_id):
     """Playlist ID must be 'P' followed by digits, e.g. P01, P02."""
     if len(playlist_id) != 3 or playlist_id[0] != "P":
@@ -843,7 +843,6 @@ def manage_playlists():
         print("\n======================== Display Playlist =======================")
 
         display_playlist_library()        
-        print("3. Display Playlist")
         print(f"\nControl Functions (Type the control number)")
         print("    1. Add")
         print("    2. Edit")
@@ -852,8 +851,17 @@ def manage_playlists():
         print("    5. Back")
 
         while True:
+            choice = input("Please enter the control number (1-5) ► ").strip().upper()
+
+            if choice == "":
+                print("⚠ The control number cannot be empty. Please enter the control number.")
+                continue
+            elif choice == "CANCEL":
+                print("← Control number choosing cancelled.")
+                return
+
             try:
-                choice = int(input("Please enter the control number (1-5) ► "))
+                choice = int(choice)        # converting the string input value of choice to integer value
             except ValueError:
                 print("⚠ Invalid input. Please enter the number not text.")
             else:
@@ -1008,7 +1016,7 @@ def generate_summary():
             print(f"Songs in {name} ({pid}): {playlist_counts[pid]}")
 
     if len(top_songs) > 0:
-        print(f"★ Most-Played Song: {', '.join(top_songs)} ({max_song_plays} plays)")
+        print(f"\n★ Most-Played Song: {', '.join(top_songs)} ({max_song_plays} plays)")
     else:
         print("Most-Played song: None")
 
@@ -1032,7 +1040,7 @@ def generate_summary():
 # ===============================================================
 
 def export_summary():
-    print("\nGenerating listening summary...")
+    print("\nGenerating listening summary ...")
     playlists, playlist_counts, top_songs, max_song_plays, top_genres, max_genre_plays, top_rated_songs, max_song_rating, top_rated_genres, max_genre_rating = create_summary_data() # Assign each value back to use
 
     output_lines = []
@@ -1041,6 +1049,7 @@ def export_summary():
     else:
         for pid in sorted(playlist_counts):
             output_lines.append(f"Songs in {pid}: {playlist_counts[pid]}")
+    output_lines.append("")         # adding blank line before the main highlights
 
     if len(top_songs) > 0:
             output_lines.append(f"★ Most-Played Song: {', '.join(top_songs)} ({max_song_plays})")
@@ -1104,15 +1113,21 @@ def get_choice():
     """Ask until the user enters a valid number from 1 to 8."""
 
     while True:
+        menu_num = input("Please choose the menu number (1-8) ► ").strip()
+
+        if menu_num == "":
+            print("⚠ The menu number cannot be empty. Please enter somethng.")
+            continue
+
         try:
-            menu_num = int(input("Please choose the menu number (1-8) ► "))
+            menu_num = int(menu_num)            # converting string data type menu_num input to integer
         except ValueError:
-            print("⚠ Invalid input. Please enter the menu number (1-8)")
+            print("⚠ Invalid input. Please enter the menu number (1-8),")
         else:
             if 1 <= menu_num <= 8:
                 print("~" * 65)
                 return menu_num
-            print("⚠ Invalid choice. Please enter the menu number (1-8)")
+            print("⚠ Invalid choice. Please enter the menu number (1-8).")
 
 def main():
     """Run the program until the user choice 8.Exit"""
