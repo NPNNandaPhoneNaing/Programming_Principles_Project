@@ -1107,12 +1107,12 @@ def get_choice():
         try:
             menu_num = int(input("Please choose the menu number (1-8) ► "))
         except ValueError:
-            print("⚠ Invalid input. Please enter the menu number (1-8) ► ")
+            print("⚠ Invalid input. Please enter the menu number (1-8)")
         else:
             if 1 <= menu_num <= 8:
                 print("~" * 65)
                 return menu_num
-            print("⚠ Invalid choice. Please enter the menu number (1-8) ► ")
+            print("⚠ Invalid choice. Please enter the menu number (1-8)")
 
 def main():
     """Run the program until the user choice 8.Exit"""
