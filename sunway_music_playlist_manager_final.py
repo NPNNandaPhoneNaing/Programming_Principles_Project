@@ -906,6 +906,7 @@ def get_songs():
             }
     return songs
 
+"""To process the data for summary generation"""
 def create_summary_data():
     playlists = get_playlists()
     songs = get_songs()
@@ -913,7 +914,7 @@ def create_summary_data():
 
     playlist_counts = {}
     for pid in playlists:
-        playlist_counts[pid] = 0
+        playlist_counts[pid] = 0 # O makes empty playlist appear in final
 
     max_song_plays = 0
     top_songs = []
@@ -974,7 +975,8 @@ def create_summary_data():
             else:
                 genre_rating_total[genre] = rating
                 genre_rating_count[genre] = 1
-
+                
+    """ Find winning genre """
     top_genres = []
     max_genre_plays = 0
 
@@ -1008,12 +1010,15 @@ def generate_summary():
     if len(playlist_counts) == 0:
         print("⚠ No playlists or songs found.")
     else:
+        """Warn if point to missing playlist"""
         for pid in sorted(playlist_counts):
             if pid in playlists:
                 name = playlists[pid]
             else:
                 name = "⚠ Unknown playlist"
             print(f"Songs in {name} ({pid}): {playlist_counts[pid]}")
+
+    """ Display the highlights """
 
     if len(top_songs) > 0:
         print(f"\n★ Most-Played Song: {', '.join(top_songs)} ({max_song_plays} plays)")
@@ -1043,6 +1048,7 @@ def export_summary():
     print("\nGenerating listening summary ...")
     playlists, playlist_counts, top_songs, max_song_plays, top_genres, max_genre_plays, top_rated_songs, max_song_rating, top_rated_genres, max_genre_rating = create_summary_data() # Assign each value back to use
 
+    """ Playlist counts """
     output_lines = []
     if len(playlist_counts) == 0:
         output_lines.append("⚠ No playlists or songs are found.")
@@ -1051,6 +1057,7 @@ def export_summary():
             output_lines.append(f"Songs in {pid}: {playlist_counts[pid]}")
     output_lines.append("")         # adding blank line before the main highlights
 
+    """ Validation """
     if len(top_songs) > 0:
             output_lines.append(f"★ Most-Played Song: {', '.join(top_songs)} ({max_song_plays})")
     else:
@@ -1070,7 +1077,8 @@ def export_summary():
         output_lines.append(f"★ Genre with Highest Rating: {', '.join(top_rated_genres)} (average {max_genre_rating}/5)")
     else:
         output_lines.append("Genre with Highest Rating: None")
-    
+
+    """ Writing lines into summary.txt """
     print("Writing file: summary.txt")
     try:
         file = open(SUMMARY_FILE, "w", encoding="utf-8")    # allows to use unicode symbols in writing file
@@ -1080,7 +1088,7 @@ def export_summary():
     except OSError:
         print("⚠ Could not write to summary.txt, please check if the file is open in another program!")
         return
-
+    
     print("✓ Summary exported successfully!\n")
     print("File contents:")
     for line in output_lines:
