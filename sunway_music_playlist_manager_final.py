@@ -203,8 +203,8 @@ def add_song():
     if playlist_id is None:
         print("← Cancelled adding a new song.")
         return
-"""append to both files so the song record and its initial stats (0 plays, 0 rating) stay paired.
-OSError catches permission issues beforehand during writes."""
+    """append to both files so the song record and its initial stats (0 plays, 0 rating) stay paired.
+    OSError catches permission issues beforehand during writes."""
     try:
         file=open(SONGS_FILE,"a")
         file.write(f"{song_id}|{title}|{artist}|{genre}|{playlist_id}\n")
