@@ -23,6 +23,8 @@ SUMMARY_FILE = "summary.txt"
 # ===============================================================
 
 def read_lines(filename):
+    """it reads every line in a text file so the rest of the module doesn't repeat open/close code.
+    if the file isn't there yet (fresh install or no songs saved), returning [] avoids a crash."""
     try:
         file=open(filename,"r")
         lines=file.readlines()
@@ -40,6 +42,8 @@ def clean_spaces(text):
     return text
 
 def get_playlists():
+    """builds a dictionary of {PLAYLIST_ID: PLAYLIST_NAME} from the pipe delimited playlists file.
+    uppercasing the ID makes lookup case insensitive and keeping the name helps print confirmations."""
     playlists = {}
     for line in read_lines(PLAYLISTS_FILE):
         parts=line.strip().split("|")
@@ -48,6 +52,9 @@ def get_playlists():
     return playlists
 
 def check_duplicate_song(title, artist):
+    """this prevents adding the same song twice even if the user types different casing or extra spaces.
+    expects at least 5 pipe-separated columns: ID | Title | Artist | Genre | Playlist ID.
+    .casefold() is used instead of .lower() so case matching works more reliably across characters."""
     for line in read_lines(SONGS_FILE):
         parts=line.strip().split("|")
         if len(parts)>=5:
@@ -59,6 +66,8 @@ def check_duplicate_song(title, artist):
     return False
 
 def check_song_id_exists(song_id):
+    """Checks both the songs file and the listening stats file for ID collisions.
+    that way, even if data got out of sync earlier, we won't reuse an ID that already has stats."""
     target_id = song_id.strip().upper()
     for filename in (SONGS_FILE, LISTENING_FILE):
         for line in read_lines(filename):
@@ -70,11 +79,16 @@ def check_song_id_exists(song_id):
     return False
 
 def check_valid_id_format(song_id):
+    """enforces the ID convention: starts with 'S' and has at least 3 digits after it (e.g., S001).
+    rejects empty/short strings, wrong prefixes, or non-numeric suffixes."""
     if len(song_id)<4 or song_id[0]!="S":
         return False
     return song_id[1:].isdigit()
 
 def get_song_id():
+    """with an interactive validation loop for Song IDs.
+    order of checks matters: 'CANCEL' exits early, empty or format errors give clear feedback,
+    and duplicate checks only run after we know the format is valid."""
     while True:
         song_id = input("Song ID ► ").strip().upper()
         if song_id == "CANCEL":
@@ -89,6 +103,9 @@ def get_song_id():
             return song_id
             
 def get_text(prompt):
+    """reusable input validator for text fields (title, artist, genre).
+    normalizes whitespace before checking CANCEL/empty/length so spacing doesn't fool the cap.
+    blocks the '|' because it's the file delimiter and would corrupt the saved rows."""
     while True:
         text = clean_spaces(input(prompt))
         if text.upper()=="CANCEL":
@@ -110,7 +127,7 @@ def display_song_library(show_suggestion):
         parts = line.strip().split("|")
         if len(parts) >= 5:
             songs.append([parts[0].strip().upper(), parts[1].strip(), parts[2].strip(), parts[3].strip(), parts[4].strip().upper()])
-    songs.sort()        # sort back the songs by the ID before displaying
+    songs.sort()        #sorts back the songs by the ID before displaying
 
     print("Total songs in player: " + str(len(songs)))
 
@@ -125,7 +142,7 @@ def display_song_library(show_suggestion):
         print("-" * 65)
 
     if show_suggestion:
-        used_numbers = []           # stored used ID number
+        used_numbers = []           #stored used ID number, so we can recommend the smallest available number.
         for song in songs:
             song_id = song[0]
 
@@ -136,13 +153,14 @@ def display_song_library(show_suggestion):
         while number in used_numbers:
             number += 1
 
-        next_song_id = "S" + str(number).zfill(3)
+        next_song_id = "S" + str(number).zfill(3) #pads with leading zeros, exp. 4 would be "S004".
         print("\nType 'CANCEL' at any prompt to go back to the Main Menu.")
         print("Suggested next Song ID: " + next_song_id)
 
     return songs
 
 def add_song():
+    #the main flow for adding a song: show context to validate ID and metadata, then check playlist, then save.
     print("\n========================= Add New Songs =========================")
     display_song_library(True)
 
@@ -150,6 +168,7 @@ def add_song():
     if song_id is None:
         print("← Cancelled adding a new song.")
         return
+    #used to prompt title and artist together in a loop so duplicates can be re-entered as a pair
     while True:
         title=get_text("Song Title ► ")
         if title is None:
@@ -171,7 +190,7 @@ def add_song():
     if genre is None:
         print("← Cancelled adding a new song.")
         return
-
+#prevent orphaned songs (a song must belong to an existing playlist)
     playlists = get_playlists()
 
     if len(playlists) == 0:
@@ -184,7 +203,8 @@ def add_song():
     if playlist_id is None:
         print("← Cancelled adding a new song.")
         return
-
+"""append to both files so the song record and its initial stats (0 plays, 0 rating) stay paired.
+OSError catches permission issues beforehand during writes."""
     try:
         file=open(SONGS_FILE,"a")
         file.write(f"{song_id}|{title}|{artist}|{genre}|{playlist_id}\n")
