@@ -574,19 +574,19 @@ def log_listening():
 def get_playlists_with_mood():
     playlists={}
     for line in read_lines(PLAYLISTS_FILE):
-        parts=line.strip().split("|")
-        if len(parts)>=3:
+        parts=line.strip().split("|")                                              #split With |
+        if len(parts)>=3:                                                          #skip incomplete lines
             playlists[parts[0].strip().upper()]=[parts[1].strip(),parts[2].strip()]
     return playlists
 
 def get_listening():
     listening={}
-    for line in read_lines(LISTENING_FILE):
+    for line in read_lines(LISTENING_FILE):                                         #read one line at a time
         parts=line.strip().split("|")
         if len(parts)>=3:
             try:
                 listening[parts[0].strip().upper()]=[int(parts[1]),int(parts[2])]
-            except ValueError:
+            except ValueError:                                                       # not a number, so skip the line
                 pass
     return listening
 
@@ -601,22 +601,22 @@ def get_songs_in_playlist(playlist_id):
 def show_playlist_songs(playlists, playlist_id):
     """Print the songs of one playlist, sorted by title (A-Z)."""
     
-    songs=get_songs_in_playlist(playlist_id)
-    listening=get_listening()
+    songs=get_songs_in_playlist(playlist_id)            #songs in the chosen playlist
+    listening=get_listening()                           #plays and ratings of all songs
 
-    title_first = []        # list to sort the songs by the song name
+    title_first = []                                    # list to sort the songs by the song name
     for song in songs:
-        title_first.append([song[1].lower(), song])
-    title_first.sort()
-
-    songs = []              # list to take only the song name
+        title_first.append([song[1].lower(), song])     # put lowercase title fisrt for sorting
+    title_first.sort()                                  # sort A to Z
+ 
+    songs = []                                          # list to take only the song name
     for item in title_first:
-        songs.append(item[1])
+        songs.append(item[1])                            #take the song back, now in order
 
     print(f"\nPlaylist ID: {playlist_id} | Playlist: {playlists[playlist_id][0]} | Mood: {playlists[playlist_id][1]}")
-    if len(songs)==0:
+    if len(songs)==0:                                     
         print("⚠ This playlist has no songs yet.")
-        return
+        return                                             
 
     print("-"*65)
     print(f"{'NO':<4}{'TITLE':<20}{'ARTIST':<16}{'GENRE':<11}{'PLAYS':>7}{'RATING':>7}")
@@ -630,7 +630,7 @@ def show_playlist_songs(playlists, playlist_id):
         else:
             plays=0
             rating=0
-        if rating>=1 and rating<=5:
+        if rating>=1 and rating<=5:                           #valid rating is 1 to 5
             rating_text=str(rating)
         else:
             rating_text="NA"
@@ -638,11 +638,11 @@ def show_playlist_songs(playlists, playlist_id):
         number+=1
 
     print("-"*65)
-    print("Total songs: "+str(len(songs)))
+    print("Total songs: "+str(len(songs)))                      #number of songs
 
 def write_lines_safely(filename, lines):
     """Overwrite the file with the given lines."""
-    file = open(filename, "w")
+    file = open(filename, "w")                                   #replaces everything in the file "w"
     for line in lines:
         file.write(line)
     file.close()
@@ -650,25 +650,25 @@ def write_lines_safely(filename, lines):
 # Playlist management / Add / Edit / Delete (no duplicate IDs or names)
 def check_valid_playlist_id_format(playlist_id):
     """Playlist ID must be 'P' followed by digits, e.g. P01, P02."""
-    if len(playlist_id) != 3 or playlist_id[0] != "P":
-        return False
-    return playlist_id[1:].isdigit()
+    if len(playlist_id) != 3 or playlist_id[0] != "P":                    #must be 3 characters and start with P
+        return False                                                      #wrong format
+    return playlist_id[1:].isdigit()                                      #True if the last two characters are digits
 
 def playlist_name_exists(name, ignore_id=None):
     """Case-insensitive duplicate check ('Gym' = 'gym').
     ignore_id lets a playlist keep its own name while being edited."""
-    playlists = get_playlists_with_mood()
+    playlists = get_playlists_with_mood()                                  #get all playlist from the file
 
-    for pid in playlists:
+    for pid in playlists:                                                  #pid = one playlist ID at a time
         if pid != ignore_id and playlists[pid][0].lower() == name.lower():
-            return True
-    return False
+            return True                                                     #name is already used
+    return False                                                            #name is free
 
 def display_playlist_library():
     """Print all the playlists from playlists.txt in a table format."""
 
     playlists = get_playlists_with_mood()
-    print("Total playlists: " + str(len(playlists)))
+    print("Total playlists: " + str(len(playlists)))                          #number of playlists
     
     if len(playlists) == 0:
         print("⚠ No playlists yet")
@@ -676,19 +676,20 @@ def display_playlist_library():
         print("-"*65)
         print(f"{'PLAYLIST ID':<16}{'PLAYLIST NAME':<26}{'MOOD':<23}")
         print("-"*65)
-        for pid in sorted(playlists):
+        for pid in sorted(playlists):                                          #go through the IDs in order
             print(f"    {pid:<12}{playlists[pid][0][:25]:<26}{playlists[pid][1][:22]:<23}")
         print("-"*65)
-    return playlists
+    return playlists                                                           #Edit and Delete use this too
 
 def create_new_playlist_id():
-    while True:
+    while True:                                                                 #repeat until the ID is valid
+        #remove space, p06 -> p06
         playlist_id = input("Enter new Playlist ID ► ").strip().upper()
-        if playlist_id == "CANCEL":
+        if playlist_id == "CANCEL":                                              
             return None
-        elif playlist_id == "":
+        elif playlist_id == "":                                                  #nothing typed
             print("⚠ Playlist ID cannot be empty.")
-        elif not check_valid_playlist_id_format(playlist_id):
+        elif not check_valid_playlist_id_format(playlist_id):                     #wrong format 
             print("⚠ Playlist ID is not in the correct format (example: P01).")
         elif playlist_id in get_playlists_with_mood():
             print("⚠ Playlist ID already exists, please enter a different ID!")
@@ -696,7 +697,7 @@ def create_new_playlist_id():
             return playlist_id
 
 def get_new_playlist_name():
-    while True:
+    while True:                                                          #repeat untill the name is valid
         name = get_text("Playlist name ► ")
         if name is None:
             return None
@@ -724,25 +725,25 @@ def ask_keep_or_new_playlist_value(prompt, current_value, check_name=False, own_
 
 def add_playlist():
     print("\n1. Add New Playlist")
-    display_playlist_library()
+    display_playlist_library()                                                  #show the current playlists 
     print("Please enter the valid playlist ID. (Type 'CANCEL' to go back.)")
 
-    playlist_id = create_new_playlist_id()
-    if playlist_id is None:
+    playlist_id = create_new_playlist_id()                                       #step 1: ask for a new ID
+    if playlist_id is None:                                
         print("← Cancelled adding a new playlist.")
-        return
-    name = get_new_playlist_name()
-    if name is None:
+        return                                                                   #stop nothing is saved
+    name = get_new_playlist_name()                                               #step 2: ask for the name
+    if name is None:                                                             #user typed CANCEL
         print("← Cancelled adding a new playlist.")
-        return
-    mood = get_text("Mood (e.g. Study, Workout, Chill, Road Trip) ► ")
+        return: 
+    mood = get_text("Mood (e.g. Study, Workout, Chill, Road Trip) ► ")            #step 3: ask for the mood
     if mood is None:
         print("← Cancelled adding a new playlist.")
         return
 
     try:
-        file = open(PLAYLISTS_FILE, "a")
-        file.write(f"{playlist_id}|{name}|{mood}\n")
+        file = open(PLAYLISTS_FILE, "a")                                            # "a" adds to the end of the file
+        file.write(f"{playlist_id}|{name}|{mood}\n")                                # save
         file.close()
     except OSError:
         print("⚠ Could not write to file, please check if the file is open in another program or if you have permission to write to the file!")
@@ -752,40 +753,43 @@ def add_playlist():
 def edit_playlist():
     print("\n2. Edit Playlist")
 
-    playlists = display_playlist_library()
+    playlists = display_playlist_library()                                     # show the table and keep the playlists
     print("Please enter the valid playlist ID. (Type 'CANCEL' to go back.)")
-    if len(playlists) == 0:
+    if len(playlists) == 0:                                                    # nothing to edit
         return
-
+    # ask which playlist to edit
     playlist_id = get_playlist_id(playlists, "Playlist ID to edit ► ")
-    if playlist_id is None:
+    if playlist_id is None:                                                     # user typed cancel
         print("← Cancelled editing playlist.")
         return
 
-    old_name, old_mood = playlists[playlist_id]
+    old_name, old_mood = playlists[playlist_id]                                 # get the current name and mood
     print(f"Current name: {old_name}")
+    #true = also check for a duplicate name
     new_name = ask_keep_or_new_playlist_value("New name (Enter to keep) ► ", old_name, True, playlist_id)
     if new_name is None:
         print("← Cancelled editing playlist.")
         return
     print(f"Current mood: {old_mood}")
-
+    # ask for the new mood
     new_mood = ask_keep_or_new_playlist_value("New mood (Enter to keep) ► ", old_mood)
     if new_mood is None:
         print("← Cancelled editing playlist.")
         return
 
-    if new_name == old_name and new_mood == old_mood:
+    if new_name == old_name and new_mood == old_mood:                        #nothing was changed
         print("No changes were made since the edited names were the same.")
         return
 
-    new_lines = []
-    for line in read_lines(PLAYLISTS_FILE):
+    new_lines = []                                                             #new content for the file
+    for line in read_lines(PLAYLISTS_FILE):                                     #read one line at a time
         parts = line.strip().split("|")
+        # this is the playlist being edited
         if len(parts) >= 3 and parts[0].strip().upper() == playlist_id:
+            # put the new details
             new_lines.append(f"{playlist_id}|{new_name}|{new_mood}\n")
-        else:
-            new_lines.append(line if line.endswith("\n") else line + "\n")
+        else:                                                                 #other playlists stay the same
+            new_lines.append(line if line.endswith("\n") else line + "\n")     #kepp the line, add a line brake if missing
     try:
         write_lines_safely(PLAYLISTS_FILE, new_lines)
     except OSError:
@@ -800,24 +804,24 @@ def delete_playlist():
 
     if len(playlists) == 0:
         return
-
+   # ask which playlist to delete
     playlist_id = get_playlist_id(playlists, "Playlist ID to delete ► ")
     if playlist_id is None:
         print("← Cancelled deleting playlist.")
         return
-
+    #songs inside this playlist
     songs = get_songs_in_playlist(playlist_id)
-    song_ids = []
+    song_ids = []                               #lsit of their song IDs
     for song in songs:
-        song_ids.append(song[0])
+        song_ids.append(song[0])                # keep only the ID
 
     print(f"✓ Found: {playlists[playlist_id][0]} ({playlists[playlist_id][1]})")
-    if len(songs) > 0:
+    if len(songs) > 0:                       # warn the user that songs will be deleted too
         print(f"⚠ Warning: this playlist has {len(songs)} song(s). They will be deleted too, together with their listening records.")
 
-    while True:
+    while True:    # for repeat until the user types Y or N
         confirm = input("Confirm deletion (Y/N) ► ").strip().upper()
-        if confirm in ("Y", "N"):
+        if confirm in ("Y", "N"):         # Valid answer
             break
         print("⚠ Please enter Y or N only.")
         
@@ -828,6 +832,7 @@ def delete_playlist():
     # Prepare all three files first, then write, so they stay in sync
     playlist_lines = []
     for line in read_lines(PLAYLISTS_FILE):
+        # not the deleted playlist, so keep it
         if line.strip().split("|")[0].strip().upper() != playlist_id:
             playlist_lines.append(line if line.endswith("\n") else line + "\n")
 
@@ -844,7 +849,7 @@ def delete_playlist():
 
     try:
         write_lines_safely(PLAYLISTS_FILE, playlist_lines)
-        if len(songs) > 0:
+        if len(songs) > 0:   # only if the playlist had songs
             write_lines_safely(SONGS_FILE, song_lines)
             write_lines_safely(LISTENING_FILE, listening_lines)
     except OSError:
@@ -857,7 +862,7 @@ def delete_playlist():
 def manage_playlists():
     """Option 5: playlist list (pick one to display) with Add / Edit / Delete under it."""
 
-    while True:
+    while True:               # for keep showing the menu until 5 no 5
         playlists = get_playlists_with_mood()
         print("\n======================== Display Playlist =======================")
 
@@ -869,7 +874,7 @@ def manage_playlists():
         print("    4. Delete")
         print("    5. Back")
 
-        while True:
+        while True:         # repeat until the choice 1-5
             choice = input("Please enter the control number (1-5) ► ").strip().upper()
 
             if choice == "":
@@ -881,9 +886,9 @@ def manage_playlists():
 
             try:
                 choice = int(choice)        # converting the string input value of choice to integer value
-            except ValueError:
+            except ValueError:              # user typed text, not a number
                 print("⚠ Invalid input. Please enter the number not text.")
-            else:
+            else:                           #runs only if int() worked
                 if 1 <= choice <= 5:
                     break
                 print("⚠ Invalid choice. Please enter the number between 1-5.")
@@ -895,11 +900,13 @@ def manage_playlists():
         elif choice == 3:
             while True:
                 print("Choose the valid ID or type 'CANCEL' to go back.")
+                # ask with playlist to show
                 playlist_id = get_playlist_id(playlists, "Playlist ID to display ► ")
                 if playlist_id is None:
                     print("← Back to the Playlist Menu.")
-                    break
+                    break                                      # back to playlist Menu
                 else:
+                    #print its songs
                     show_playlist_songs(playlists, playlist_id)
         elif choice == 4:
             delete_playlist()
