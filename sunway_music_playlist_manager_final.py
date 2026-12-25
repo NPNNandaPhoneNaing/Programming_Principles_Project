@@ -366,7 +366,7 @@ def update_song():
             print("⚠ Invalid choice, please enter a number from 1 to 6.")
 
     if not changed or song == original:
-        print("⚠ No changes were made.")
+        print("No changes were made.")
         return
 
     try:
@@ -649,7 +649,6 @@ def display_playlist_library():
 
     playlists = get_playlists_with_mood()
     print("Total playlists: " + str(len(playlists)))
-
     
     if len(playlists) == 0:
         print("⚠ No playlists yet")
@@ -1018,7 +1017,7 @@ def generate_summary():
     if len(top_songs) > 0:
         print(f"\n★ Most-Played Song: {', '.join(top_songs)} ({max_song_plays} plays)")
     else:
-        print("Most-Played song: None")
+        print("Most-Played Song: None")
 
     if len(top_genres) > 0:
         print(f"★ Genre with Most Plays: {', '.join(top_genres)} ({max_genre_plays} plays)")
@@ -1052,14 +1051,14 @@ def export_summary():
     output_lines.append("")         # adding blank line before the main highlights
 
     if len(top_songs) > 0:
-            output_lines.append(f"★ Most-Played Song: {', '.join(top_songs)} ({max_song_plays})")
+        output_lines.append(f"★ Most-Played Song: {', '.join(top_songs)} ({max_song_plays})")
     else:
-            output_lines.append("Most-Played song: None")
+        output_lines.append("Most-Played song: None")
     
     if len(top_genres) > 0:
-            output_lines.append(f"★ Genre with Most Plays: {', '.join(top_genres)} ({max_genre_plays})")
+        output_lines.append(f"★ Genre with Most Plays: {', '.join(top_genres)} ({max_genre_plays})")
     else:
-            output_lines.append("Genre with Most Plays: None")
+        output_lines.append("Genre with Most Plays: None")
 
     if len(top_rated_songs) > 0:
         output_lines.append(f"★ Top-Rated Song: {', '.join(top_rated_songs)} ({max_song_rating}/5)")
@@ -1116,13 +1115,13 @@ def get_choice():
         menu_num = input("Please choose the menu number (1-8) ► ").strip()
 
         if menu_num == "":
-            print("⚠ The menu number cannot be empty. Please enter somethng.")
+            print("⚠ The menu number cannot be empty. Please enter something.")
             continue
 
         try:
             menu_num = int(menu_num)            # converting string data type menu_num input to integer
         except ValueError:
-            print("⚠ Invalid input. Please enter the menu number (1-8),")
+            print("⚠ Invalid input. Please enter the menu number (1-8).")
         else:
             if 1 <= menu_num <= 8:
                 print("~" * 65)
