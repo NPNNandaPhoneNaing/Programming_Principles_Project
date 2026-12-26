@@ -454,10 +454,10 @@ def find_song_index(lines, song_id):
         if parts[0].strip().upper() == song_id.strip().upper():
             return i                # If checked exist -> show index number
 
-    return -1                       # If doesn't exist -> show -1
+    return -1                       # Return -1 if not found -> reuse back later in log_listening function
 
 def ask_plays():
-    """Ask for additional plays until a whole number 0 or more is numbered."""
+    """Ask for additional plays by the user in integer."""
 
     print("\nType 'CANCEL' to go back.")
     while True:
@@ -482,8 +482,9 @@ def ask_rating(current_rating):
         if rating_text.upper() == "CANCEL":
             print("← Cancelled updating the rating.")
             return None
-        if rating_text.upper() == "N":
+        if rating_text.upper() == "N":        # return back the current rating if the user enters 'N'
             return current_rating
+            
         try:
             final_rating = int(rating_text)
         except ValueError:
@@ -494,7 +495,7 @@ def ask_rating(current_rating):
             print("⚠ Rating must be a number between 1 and 5.")
 
 def show_one_log_listening(song, plays, rating):
-    """Print only one song's details and listening data in table foramt."""
+    """Print only one song's details and listening data in table format."""
 
     if 1 <= rating <= 5:
         rating_text = str(rating)
@@ -530,7 +531,7 @@ def log_listening():
             return
 
         index = find_song_index(lines, song_id)
-        if index == -1:
+        if index == -1:        # stores from find_song_index function
             print(f"⚠ Song ID {song_id} has no listening record.")
             continue
 
@@ -549,7 +550,7 @@ def log_listening():
         if added_plays is None:
             continue
         new_plays = current_plays + added_plays                             # Add the current plays + added plays
-
+        
         new_rating = ask_rating(current_rating)                             # Update the rating as new_line
         if new_rating is None:
             continue
@@ -1164,10 +1165,10 @@ def get_choice():
             print("⚠ Invalid choice. Please enter the menu number (1-8).")
 
 def main():
-    """Run the program until the user choice 8.Exit"""
+    """Run the program until the user enter the choice number 8 to Exit"""
     running = True
 
-    while running:
+    while running:            # While running is True -> keeps running the program
         show_menu()
         menu_num = get_choice()
 
@@ -1185,11 +1186,11 @@ def main():
             generate_summary()
         elif menu_num == 7:
             export_summary()
-        elif menu_num == 8:
+        elif menu_num == 8:    # Display the exit display, show good back text and end the program
             print("\n============================== Exit =============================")
             print("♫ Thank you so much for using ♪ SUNWAY MUSIC PLAYLIST MANAGER ♪.\n♫ Come back for more incredible experience!")
             print("~"*65 + "\n")
-            running = False
+            running = False    # Turns running to False and ends the program
 
 if __name__ == "__main__":
     main()
