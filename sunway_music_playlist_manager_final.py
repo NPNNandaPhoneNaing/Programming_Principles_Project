@@ -190,7 +190,7 @@ def add_song():
     if genre is None:
         print("← Cancelled adding a new song.")
         return
-#prevent orphaned songs (a song must belong to an existing playlist)
+    #prevent orphaned songs (a song must belong to an existing playlist)
     playlists = get_playlists()
 
     if len(playlists) == 0:
