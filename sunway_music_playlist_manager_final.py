@@ -735,7 +735,7 @@ def add_playlist():
     name = get_new_playlist_name()                                               #step 2: ask for the name
     if name is None:                                                             #user typed CANCEL
         print("← Cancelled adding a new playlist.")
-        return: 
+        return 
     mood = get_text("Mood (e.g. Study, Workout, Chill, Road Trip) ► ")            #step 3: ask for the mood
     if mood is None:
         print("← Cancelled adding a new playlist.")
