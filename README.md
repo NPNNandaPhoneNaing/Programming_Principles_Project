@@ -1,4 +1,4 @@
-# ♪ Sunway Music Playlist Manager
+# ♪ SUNWAY PLAYLIST MANAGER PROGRAM ♪
 
 A text-based Python program for managing songs, playlists and listening activity from a command-line menu.
 Group project for **CSC1024 Programming Principles**, Sunway University (September 2026).
@@ -48,4 +48,4 @@ No extra libraries are needed. The program uses standard Python only.
 ## Links
 
 - [Presentation Slides](https://canva.link/a3kp8iz9r8agu8a)
-- Video recording: …
+- [Video recording](https://youtu.be/jbYjF0Dz47o?si=BFa951y1cjRI85vK)
